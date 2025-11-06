@@ -1,0 +1,168 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { ethers } from 'ethers'
+
+// Components
+import Header from "./components/Header"
+import List from "./components/List"
+import Token from "./components/Token"
+import Trade from "./components/Trade"
+
+// ABIs & Config
+import Factory from "./abis/Factory.json"
+import config from "./config.json"
+import images from "./images.json"
+
+export default function Home() {
+
+  const [provider , setProvider] = useState(null)
+  const [account , setAccount]= useState(null)
+  const [factory,setFactory]=useState(null)
+  const [fee,setFee]=useState(0)
+  const [tokens,setTokens]=useState([])
+  const [token, setToken] = useState(null)
+
+  const [showcreate , setShowcreate]=useState(false)
+  const [showTrade, setShowTrade] = useState(false)
+
+  function toggleCreate(){
+    showcreate ? setShowcreate(false) : setShowcreate(true)
+
+  }
+
+   function toggleTrade(token) {
+    setToken(token)
+    showTrade ? setShowTrade(false) : setShowTrade(true)
+  }
+
+
+
+
+
+
+
+
+  async function loadBlockchainData(){
+    const provider= new ethers.BrowserProvider(window.ethereum)
+    setProvider(provider)
+
+    const network = await provider.getNetwork()
+    const factory = new ethers.Contract(config[network.chainId].factory.address , Factory , provider)
+    setFactory(factory)
+    // console.log("factory is this ",factory)
+
+
+    const fee = await factory.fee()
+    setFee(fee)
+    
+
+
+    //maine likha ye do line
+    // const code = await provider.getCode("0x5FbDB2315678afecb367f032d93F642f64180aa3");
+    // console.log("code is this" ,code);
+
+
+
+    const totalTokens = await factory.totalTokens()
+    const tokens = []
+
+    // We'll get the first 6 tokens listed
+    for (let i = 0; i < totalTokens; i++) {
+      if (i == 6) {
+        break
+      }
+
+      const tokenSale = await factory.getTokenSale(i)
+
+      // We create our own object to store extra fields
+      // like images
+      const token = {
+        token: tokenSale.token,
+        name: tokenSale.name,
+        creator: tokenSale.creator,
+        sold: tokenSale.sold,
+        raised: tokenSale.raised,
+        isOpen: tokenSale.isOpen,
+        image: images[i]
+      }
+
+      tokens.push(token)
+    }
+    
+     setTokens(tokens.reverse())
+
+
+  }
+
+  useEffect(()=>{
+       loadBlockchainData();
+  },[])
+
+  return (
+    <div className="page">
+      <Header account={account} setAccount={setAccount}/>
+
+      <main>
+        <div className="create">
+          <button onClick={  factory && account &&  toggleCreate} className="btn--fancy">
+            {
+              !factory ?  (
+                "[ Contract not deployed ]"
+
+              ) : !account ? (
+                "[ please connect ]"
+
+              ) : (
+                "[ start a new token ]"
+
+              )
+            }
+            
+
+          </button>
+
+        </div>
+
+
+        <div className="listings">
+          <h1>new listings</h1>
+
+
+          <div className="tokens">
+            {!account ? (
+              <p>please connect wallet</p>
+            ) : tokens.length === 0 ? (
+              <p>No tokens listed</p>
+            ) : (
+              tokens.map((token, index) => (
+                <Token
+                  toggleTrade={toggleTrade}
+                  token={token}
+                  key={index}
+                />
+              ))
+            )}
+          </div>
+
+
+        </div>
+
+
+
+
+
+      </main>
+
+     {
+      showcreate && (<List  toggleCreate={toggleCreate} fee={fee} provider={provider} factory={factory}/>)
+     }
+
+      {showTrade && (
+          <Trade toggleTrade={toggleTrade} token={token} provider={provider} factory={factory} />
+        )}
+
+
+    </div>
+  );
+}
