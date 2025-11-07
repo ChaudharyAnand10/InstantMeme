@@ -1,8 +1,18 @@
 import { ethers } from "ethers"
 
-function Header({ account, setAccount }) {
+function Header({ account, setAccount ,  code }) {
   
   async function connectHandler(){
+     if (!code) {
+      alert("⚠️ Blockchain not loaded yet.")
+      return
+    }
+
+     if (code === "0x") {
+      alert("❌ Contract not deployed on this network.")
+      return
+    }
+
 
     const accounts = await window.ethereum.request({ method : 'eth_requestAccounts'});
     const account = ethers.getAddress(accounts[0])

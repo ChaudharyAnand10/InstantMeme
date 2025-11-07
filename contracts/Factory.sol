@@ -42,6 +42,8 @@ contract Factory {
      function getTokenSale(
         uint256 _index
     ) public view returns (TokenSale memory) {
+        // maine add kiya require part 
+        require(_index < tokens.length, "Invalid index");
         return tokenToSale[tokens[_index]];
     }
 
