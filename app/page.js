@@ -13,6 +13,7 @@ import Trade from "./components/Trade"
 import Factory from "./abis/Factory.json"
 import config from "./config.json"
 import images from "./images.json"
+import UploadModal from "./components/UploadModal"
 
 export default function Home() {
 
@@ -27,6 +28,11 @@ export default function Home() {
   const [showcreate , setShowcreate]=useState(false)
   const [showTrade, setShowTrade] = useState(false)
 
+
+
+  // maine bnaya 
+  const [showUpload, setShowUpload] = useState(false);
+
   function toggleCreate(){
     showcreate ? setShowcreate(false) : setShowcreate(true)
 
@@ -35,6 +41,10 @@ export default function Home() {
    function toggleTrade(token) {
     setToken(token)
     showTrade ? setShowTrade(false) : setShowTrade(true)
+  }
+
+  function toggleUpload(){
+    showUpload ? setShowUpload(false) : setShowUpload(true)
   }
 
 
@@ -178,7 +188,7 @@ export default function Home() {
 
   return (
     <div className="page">
-      <Header account={account} setAccount={setAccount} code={code}/>
+      <Header account={account} setAccount={setAccount} code={code} toggleUpload={toggleUpload}/>
 
       <main>
         <div className="create">
@@ -237,6 +247,10 @@ export default function Home() {
 
       {showTrade && (
           <Trade toggleTrade={toggleTrade} token={token} provider={provider} factory={factory} />
+        )}
+
+        {showUpload && (
+          <UploadModal toggleUpload={toggleUpload} />
         )}
 
 

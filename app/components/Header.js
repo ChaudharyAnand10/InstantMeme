@@ -1,6 +1,10 @@
 import { ethers } from "ethers"
 
-function Header({ account, setAccount ,  code }) {
+
+
+
+function Header({ account, setAccount ,  code , toggleUpload  }) {
+
   
   async function connectHandler(){
      if (!code) {
@@ -26,11 +30,26 @@ function Header({ account, setAccount ,  code }) {
              <p className="brand">fun.pump</p>
 
              {
-              account ? (<button className="btn--fancy">[ {account.slice(0,6)+'.....'+account.slice(38,42)} ]</button>
+              account ? (
+              <button className="btn--fancy">[ {account.slice(0,6)+'.....'+account.slice(38,42)} ]</button>
+                        
                 )
               : ( <button onClick={connectHandler} className="btn--fancy">[ connect ]</button>
                  )
              }
+
+              {
+              account ? (
+              <button onClick={toggleUpload}  className="btn--fancy">[ upload image ]</button>
+                        
+                )
+              : ( ""
+                 )
+             }
+
+             
+
+
 
     </header>
   );
